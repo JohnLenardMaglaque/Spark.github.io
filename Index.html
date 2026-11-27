@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11100d">
+  <title>SPARK — A Little Sparks Starts It All</title>
+  <style>
+    :root {
+      --bg: #11100d;
+      --panel: #1b1915;
+      --panel2: #24211b;
+      --gold: #e7b84b;
+      --gold-light: #f7d985;
+      --text: #f5f1e8;
+      --muted: #aaa397;
+      --line: rgba(255,255,255,.09);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      border-bottom: 1px solid var(--line);
+      background: rgba(17,16,13,.93);
+      backdrop-filter: blur(14px);
+    }
+    .nav { min-height: 72px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:2px; }
+    .brand-mark {
+      display:grid; place-items:center; width:38px; height:38px;
+      color:#17130b; background:var(--gold); border-radius:12px; font-size:22px;
+      box-shadow:0 0 26px rgba(231,184,75,.22);
+    }
+    .brand-name { font-size:20px; }
+    .tagline { display:block; color:var(--muted); font-size:9px; letter-spacing:1.4px; font-weight:700; }
+    .nav-links, .nav-actions { display:flex; align-items:center; gap:20px; }
+    .nav-links { color:#d3cec2; }
+    .nav-links a:hover { color:var(--gold-light); }
+    .btn {
+      border:1px solid var(--line); border-radius:11px; padding:10px 15px;
+      background:var(--panel2); color:var(--text); font-weight:700; transition:.2s ease;
+    }
+    .btn:hover { transform:translateY(-1px); border-color:var(--gold); }
+    .btn.gold { background:var(--gold); border-color:var(--gold); color:#19150c; }
+    .btn.gold:hover { background:var(--gold-light); }
+    .btn.small { padding:7px 11px; font-size:13px; }
+    .btn.ghost { background:transparent; }
+
+    .hero {
+      margin:26px 0 22px; padding:clamp(24px,5vw,56px); min-height:300px;
+      border:1px solid rgba(231,184,75,.2); border-radius:26px; overflow:hidden; position:relative;
+      background:radial-gradient(ellipse at 82% 45%,rgba(231,184,75,.24),transparent 34%),
+                 linear-gradient(110deg,#242016 0%,#17150f 56%,#211a0d 100%);
+    }
+    .hero::after {
+      content:"✦"; position:absolute; right:9%; top:8%; color:rgba(247,217,133,.18);
+      font-size:clamp(130px,25vw,280px); line-height:1; transform:rotate(12deg); pointer-events:none;
+    }
+    .hero-content { max-width:610px; position:relative; z-index:1; }
+    .eyebrow { color:var(--gold); text-transform:uppercase; letter-spacing:2px; font-weight:800; font-size:11px; }
+    h1 { font-size:clamp(40px,7vw,72px); line-height:1.02; margin:12px 0; letter-spacing:-2px; }
+    h1 span { color:var(--gold); }
+    .hero p { color:#c8c0af; max-width:490px; margin:0 0 23px; }
+    .hero-buttons { display:flex; gap:10px; flex-wrap:wrap; }
+    .stats { display:flex; gap:27px; margin-top:30px; color:var(--muted); font-size:12px; }
+    .stats strong { color:var(--text); display:block; font-size:17px; }
+
+    .section-heading {
+      display:flex; align-items:end; justify-content:space-between; gap:12px; margin:28px 0 14px;
+    }
+    .section-heading h2 { font-size:20px; margin:0; }
+    .section-heading p { color:var(--muted); margin:3px 0 0; font-size:13px; }
+    .spotlight-row { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; }
+    .spotlight {
+      min-width:0; display:flex; align-items:center; gap:12px; background:var(--panel);
+      border:1px solid var(--line); border-radius:15px; padding:13px;
+    }
+    .avatar {
+      width:48px; height:48px; object-fit:cover; border-radius:50%;
+      border:2px solid rgba(231,184,75,.65); flex:0 0 auto;
+    }
+    .spotlight strong { display:block; font-size:13px; }
+    .spotlight small { color:var(--muted); display:block; }
+    .verified { color:var(--gold); }
+
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; align-items:start; margin:30px 0 60px; }
+    .feed-column { min-width:0; }
+    .toolbar {
+      display:flex; gap:9px; flex-wrap:wrap; padding:13px; border:1px solid var(--line);
+      border-radius:15px; background:var(--panel); margin-bottom:15px;
+    }
+    .toolbar input, .toolbar select, .field input, .field select, .field textarea {
+      width:100%; color:var(--text); background:#12110e; border:1px solid var(--line);
+      border-radius:10px; padding:11px 12px; outline:none;
+    }
+    .toolbar input:focus, .toolbar select:focus, .field input:focus,
+    .field textarea:focus, .field select:focus { border-color:var(--gold); }
+    select option { background:#1b1915; }
+    .searchbox { flex:1 1 200px; }
+    .filter-select { flex:1 1 145px; }
+
+    .post { overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); margin-bottom:15px; }
+    .post-head { display:flex; align-items:center; gap:11px; padding:15px 16px 10px; }
+    .post-head .avatar { width:42px; height:42px; }
+    .post-author { flex:1; min-width:0; }
+    .post-author strong { font-size:14px; }
+    .post-author small { display:block; color:var(--muted); font-size:12px; }
+    .post-type { color:var(--gold); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.8px; }
+    .post-copy { padding:0 16px 13px; margin:0; color:#ded8cb; white-space:pre-wrap; }
+    .post-media { width:100%; max-height:480px; object-fit:cover; background:#0c0b09; }
+    video.post-media { aspect-ratio:16/9; }
+    .post-actions { display:flex; align-items:center; gap:9px; padding:11px 15px; border-top:1px solid var(--line); }
+    .action { border:0; background:transparent; color:var(--muted); padding:5px 7px; border-radius:8px; }
+    .action:hover, .action.liked { color:var(--gold-light); background:rgba(231,184,75,.08); }
+    .post-actions .spacer { flex:1; }
+    .badge-live { color:#ff6d68; font-weight:800; font-size:11px; letter-spacing:.8px; }
+    .empty { color:var(--muted); text-align:center; padding:35px 15px; background:var(--panel); border-radius:15px; }
+
+    .side-card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:17px; margin-bottom:15px; }
+    .side-card h3 { margin:0 0 5px; font-size:16px; }
+    .side-card > p { margin:0 0 14px; color:var(--muted); font-size:12px; }
+    .person-row { display:flex; align-items:center; gap:10px; padding:11px 0; border-top:1px solid var(--line); }
+    .person-row .avatar { width:39px; height:39px; }
+    .person-info { flex:1; min-width:0; }
+    .person-info strong { display:block; font-size:12px; }
+    .person-info small { display:block; color:var(--muted); font-size:11px; }
+    .person-row .btn { padding:6px 9px; font-size:11px; }
+    .about-card { background:linear-gradient(145deg,#2b2415,#1b1915); border-color:rgba(231,184,75,.2); }
+    .about-card p { color:#d0c8b7; font-size:13px; line-height:1.7; }
+    .tag-list { display:flex; flex-wrap:wrap; gap:7px; }
+    .tag { border:1px solid var(--line); border-radius:99px; padding:5px 9px; color:#cfc7b8; font-size:11px; }
+
+    .talent-library { margin:32px 0 60px; scroll-margin-top:90px; }
+    .library-tools { display:flex; gap:10px; flex-wrap:wrap; margin:14px 0; }
+    .library-tools input { flex:1 1 230px; }
+    .library-tools select { flex:1 1 200px; }
+    .library-count { color:var(--muted); font-size:12px; align-self:center; }
+    .talent-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+    .talent-item {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:11px 12px;
+      color:#e7e0d2; font-size:13px;
+    }
+    .talent-item span:last-child { color:var(--gold); font-size:10px; white-space:nowrap; }
+
+    footer { border-top:1px solid var(--line); padding:24px 0 35px; color:var(--muted); font-size:12px; }
+    footer .wrap { display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap; }
+
+    dialog {
+      width:min(480px,calc(100% - 26px)); color:var(--text); background:#1b1915;
+      border:1px solid rgba(231,184,75,.3); border-radius:20px; padding:0;
+      box-shadow:0 25px 90px #000b;
+    }
+    dialog::backdrop { background:rgba(0,0,0,.72); backdrop-filter:blur(4px); }
+    .modal-head { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid var(--line); }
+    .modal-head h2 { font-size:18px; margin:0; }
+    .close { border:0; color:var(--muted); background:transparent; font-size:23px; }
+    .modal-body { padding:20px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; margin-bottom:6px; color:#d8d0c0; font-size:12px; font-weight:700; }
+    .field textarea { resize:vertical; min-height:90px; }
+    .field input[type="file"] { font-size:12px; }
+    .modal-note { color:var(--muted); font-size:12px; margin:10px 0 0; }
+    .modal-body > .btn, .modal-body form > .btn { width:100%; }
+    .tabs { display:flex; gap:8px; margin-bottom:18px; }
+    .tabs button { flex:1; }
+    .camera-preview { display:block; width:100%; background:#090807; border-radius:12px; margin-bottom:12px; }
+    .toast {
+      position:fixed; z-index:10; bottom:20px; left:50%; transform:translate(-50%,20px);
+      opacity:0; pointer-events:none; color:#17130b; background:var(--gold-light);
+      font-weight:800; padding:11px 16px; border-radius:10px; transition:.25s;
+    }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+
+    @media (max-width:900px) {
+      .layout { grid-template-columns:minmax(0,1fr) 260px; gap:14px; }
+      .spotlight-row { grid-template-columns:repeat(2,1fr); }
+      .nav-links { gap:13px; }
+      .talent-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:680px) {
+      .nav { min-height:64px; }
+      .nav-links { display:none; }
+      .nav-actions .ghost { display:none; }
+      .hero { min-height:auto; }
+      .stats { gap:17px; }
+      .layout { grid-template-columns:1fr; }
+      aside { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+      .side-card { margin:0; }
+      .about-card { grid-column:1/-1; }
+    }
+    @media (max-width:430px) {
+      .wrap { width:min(100% - 22px,1180px); }
+      .spotlight-row, aside, .talent-grid { grid-template-columns:1fr; }
+      .about-card { grid-column:auto; }
+      .brand-name { font-size:18px; }
+      .nav-actions .btn { padding:8px 10px; font-size:12px; }
+      .stats { flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#home" aria-label="SPARK home">
+        <span class="brand-mark">✦</span>
+        <span><span class="brand-name">SPARK</span><span class="tagline">A LITTLE SPARKS STARTS IT ALL</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#scouts">Scouts</a>
+        <a href="#talents">Talents</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn ghost" id="signinTop">Sign in</button>
+        <button class="btn gold" id="signupTop">Join SPARK</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="home">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Your talent deserves a spotlight</div>
+        <h1>Make your <span>spark</span> impossible to miss.</h1>
+        <p>A creative community where rising talent shares their work and scouts discover the next big thing.</p>
+        <div class="hero-buttons">
+          <button class="btn gold" id="shareTalent">Showcase your talent →</button>
+          <a class="btn" href="#feed">Explore the feed</a>
+          <a class="btn" href="#talentLibrary">Browse all talents</a>
+        </div>
+        <div class="stats">
+          <div><strong>Every field</strong>One creative community</div>
+          <div><strong>Real connections</strong>Talent meets opportunity</div>
+          <div><strong>Your moment</strong>Starts right here</div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="spotlightTitle">
+      <div class="section-heading">
+        <div><h2 id="spotlightTitle">Trending spotlights <span class="verified">✦</span></h2><p>Demo profiles from different creative fields</p></div>
+        <a class="btn small ghost" href="#talents">Meet the community →</a>
+      </div>
+      <div class="spotlight-row" id="spotlights"></div>
+    </section>
+
+    <div class="layout" id="feed">
+      <section class="feed-column" aria-label="Talent feed">
+        <div class="section-heading">
+          <div><h2>Discover the feed</h2><p>Photos, videos, live moments, and ideas—all in one place.</p></div>
+          <div>
+            <button class="btn small" id="goLive">● Go live</button>
+            <button class="btn small gold" id="createPost">＋ Create post</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="searchbox"><input id="searchInput" type="search" placeholder="Search talent, skills, or posts…" aria-label="Search posts"></div>
+          <div class="filter-select"><select id="categoryFilter" aria-label="Filter by talent category"></select></div>
+          <div class="filter-select"><select id="skillFilter" aria-label="Filter by talent skill"></select></div>
+          <div class="filter-select">
+            <select id="typeFilter" aria-label="Filter by post type">
+              <option value="all">All post types</option>
+              <option value="photo">Photos</option>
+              <option value="video">Videos</option>
+              <option value="live">Live</option>
+              <option value="text">Text</option>
+            </select>
+          </div>
+        </div>
+        <div id="postFeed"></div>
+      </section>
+
+      <aside>
+        <section class="side-card" id="scouts">
+          <h3>Scouts on SPARK</h3><p>Meet people looking for their next discovery.</p>
+          <div id="scoutList"></div>
+        </section>
+        <section class="side-card" id="talents">
+          <h3>Rising talents</h3><p>Creators to keep on your radar.</p>
+          <div id="talentList"></div>
+        </section>
+        <section class="side-card about-card" id="about">
+          <div class="eyebrow">The idea behind SPARK</div>
+          <h3>A little spark starts it all.</h3>
+          <p>SPARK brings talented people and curious scouts together. Share what you do, discover fresh voices across creative fields, and start a conversation that could lead somewhere exciting. Every big opportunity begins with someone noticing your spark.</p>
+          <div class="tag-list"><span class="tag">Create</span><span class="tag">Discover</span><span class="tag">Connect</span></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="talent-library" id="talentLibrary">
+      <div class="section-heading">
+        <div><h2>Explore the talent library</h2><p>Search all 125 talents and skills from the reference list.</p></div>
+        <span class="library-count" id="libraryCount"></span>
+      </div>
+      <div class="library-tools">
+        <input id="librarySearch" type="search" placeholder="Find a talent or skill…" aria-label="Search the talent library">
+        <select id="libraryCategory" aria-label="Filter talent library by category"></select>
+      </div>
+      <div id="talentGrid" class="talent-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><span>✦ SPARK — A LITTLE SPARKS STARTS IT ALL</span><span>Made for the next big discovery.</span></div>
+  </footer>
+
+  <dialog id="authDialog">
+    <div class="modal-head"><h2 id="authTitle">Welcome to SPARK</h2><button class="close" data-close="authDialog" aria-label="Close">×</button></div>
+    <div class="modal-body">
+      <div class="tabs"><button class="btn gold" id="signInTab">Sign in</button><button class="btn" id="signUpTab">Sign up</button></div>
+      <form id="authForm">
+        <div class="field" id="nameField" hidden><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="What should we call you?"></div>
+        <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></div>
+        <button class="btn gold" id="authSubmit" type="submit">Sign in</button>
+        <p class="modal-note">Demo only: this form does not create or verify a real account.</p>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="postDialog">
+    <div class="modal-head"><h2>Create a post</h2><button class="close" data-close="postDialog" aria-label="Close">×</button></div>
+    <div class="modal-body">
+      <form id="postForm">
+        <div class="field"><label for="postText">What would you like to share?</label><textarea id="postText" placeholder="Show the community what you’re working on…" required></textarea></div>
+        <div class="field"><label for="postSkill">Talent or skill</label><select id="postSkill"></select></div>
+        <div class="field"><label for="postFile">Add a photo or video (optional)</label><input id="postFile" type="file" accept="image/*,video/*"></div>
+        <button class="btn gold" type="submit">Publish post</button>
+        <p class="modal-note">Posts you create appear in this page for this visit. A backend is needed to save them permanently.</p>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="liveDialog">
+    <div class="modal-head"><h2>Go live</h2><button class="close" data-close="liveDialog" id="closeLive" aria-label="Close">×</button></div>
+    <div class="modal-body">
+      <video id="cameraPreview" class="camera-preview" autoplay muted playsinline hidden></video>
+      <p id="liveMessage" class="modal-note">Start a local camera preview. This demo does not broadcast to other users.</p>
+      <button class="btn gold" id="startLive">Start camera preview</button>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const photo = (id, w = 700) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+
+    // All 125 entries from the linked list, retaining the repeated "Brewing" entry.
+    const talentData = [
+      ["Artistic and Creative Skills", "Painting"],
+      ["Artistic and Creative Skills", "Writing"],
+      ["Artistic and Creative Skills", "Storytelling"],
+      ["Artistic and Creative Skills", "Dancing"],
+      ["Artistic and Creative Skills", "Dressmaking"],
+      ["Artistic and Creative Skills", "Blacksmithing"],
+      ["Artistic and Creative Skills", "Graphic design"],
+      ["Artistic and Creative Skills", "Acting"],
+      ["Artistic and Creative Skills", "Architecture"],
+      ["Artistic and Creative Skills", "Woodworking"],
+      ["Artistic and Creative Skills", "Singing"],
+      ["Artistic and Creative Skills", "Composing music"],
+      ["Artistic and Creative Skills", "Knitting"],
+      ["Artistic and Creative Skills", "Jewelry-making"],
+      ["Artistic and Creative Skills", "Leather-working"],
+      ["Artistic and Creative Skills", "Pottery"],
+      ["Artistic and Creative Skills", "Hairstyling"],
+      ["Artistic and Creative Skills", "Origami"],
+      ["Artistic and Creative Skills", "Calligraphy"],
+      ["Artistic and Creative Skills", "Playing a musical instrument"],
+      ["Artistic and Creative Skills", "Carving pumpkins"],
+      ["Artistic and Creative Skills", "Interior decorating"],
+      ["Artistic and Creative Skills", "Photo or video editing"],
+      ["Artistic and Creative Skills", "Brewing"],
+      ["Artistic and Creative Skills", "Winemaking"],
+      ["Artistic and Creative Skills", "Cooking"],
+      ["Artistic and Creative Skills", "Baking"],
+
+      ["Athletic Talents and Physical Skills", "Hunting"],
+      ["Athletic Talents and Physical Skills", "Shooting"],
+      ["Athletic Talents and Physical Skills", "Archery"],
+      ["Athletic Talents and Physical Skills", "Skipping stones"],
+      ["Athletic Talents and Physical Skills", "Gathering"],
+      ["Athletic Talents and Physical Skills", "Fishing"],
+      ["Athletic Talents and Physical Skills", "Swimming"],
+      ["Athletic Talents and Physical Skills", "Horseback riding"],
+      ["Athletic Talents and Physical Skills", "Swordfighting"],
+      ["Athletic Talents and Physical Skills", "Firefighting"],
+      ["Athletic Talents and Physical Skills", "Acrobatics"],
+      ["Athletic Talents and Physical Skills", "Running"],
+      ["Athletic Talents and Physical Skills", "Boxing"],
+      ["Athletic Talents and Physical Skills", "Wrestling"],
+      ["Athletic Talents and Physical Skills", "Juggling"],
+      ["Athletic Talents and Physical Skills", "Ice skating"],
+      ["Athletic Talents and Physical Skills", "Jumping"],
+      ["Athletic Talents and Physical Skills", "Climbing"],
+      ["Athletic Talents and Physical Skills", "Hiking"],
+
+      ["People Skills", "Leading business meetings"],
+      ["People Skills", "Listening"],
+      ["People Skills", "Persuading people"],
+      ["People Skills", "Charming people"],
+      ["People Skills", "Parenting"],
+      ["People Skills", "Teaching"],
+      ["People Skills", "Comforting others"],
+      ["People Skills", "Debating"],
+      ["People Skills", "Peacemaking"],
+      ["People Skills", "Negotiating"],
+      ["People Skills", "Public speaking"],
+      ["People Skills", "Telling jokes"],
+      ["People Skills", "Keeping secrets"],
+      ["People Skills", "Getting people to tell their secrets"],
+
+      ["Academic and Intellectual Skills", "Spelling"],
+      ["Academic and Intellectual Skills", "Physics"],
+      ["Academic and Intellectual Skills", "Learning foreign languages"],
+      ["Academic and Intellectual Skills", "Memorizing things"],
+      ["Academic and Intellectual Skills", "Logic"],
+      ["Academic and Intellectual Skills", "Speed-reading"],
+      ["Academic and Intellectual Skills", "Herbology"],
+      ["Academic and Intellectual Skills", "Mathematics"],
+      ["Academic and Intellectual Skills", "Cartography"],
+      ["Academic and Intellectual Skills", "Navigating"],
+      ["Academic and Intellectual Skills", "Computer coding"],
+      ["Academic and Intellectual Skills", "Bookkeeping"],
+      ["Academic and Intellectual Skills", "Investing"],
+      ["Academic and Intellectual Skills", "Researching"],
+      ["Academic and Intellectual Skills", "Playing chess"],
+      ["Academic and Intellectual Skills", "Diagnosing illness"],
+      ["Academic and Intellectual Skills", "Solving crimes"],
+
+      ["Morally Dubious Talents", "Cheating"],
+      ["Morally Dubious Talents", "Forgery"],
+      ["Morally Dubious Talents", "Lying"],
+      ["Morally Dubious Talents", "Disguising oneself"],
+      ["Morally Dubious Talents", "Spying"],
+      ["Morally Dubious Talents", "Gambling"],
+      ["Morally Dubious Talents", "Stealing"],
+      ["Morally Dubious Talents", "Computer hacking"],
+      ["Morally Dubious Talents", "Safecracking"],
+      ["Morally Dubious Talents", "Hypnotizing"],
+      ["Morally Dubious Talents", "Sneaking"],
+      ["Morally Dubious Talents", "Cursing people"],
+      ["Morally Dubious Talents", "Assassinating people"],
+
+      ["Other Talents and Skills", "Waiting tables"],
+      ["Other Talents and Skills", "Rhyming"],
+      ["Other Talents and Skills", "Lip reading"],
+      ["Other Talents and Skills", "Being able to take a nap anywhere"],
+      ["Other Talents and Skills", "Roofing"],
+      ["Other Talents and Skills", "Cleaning"],
+      ["Other Talents and Skills", "Repairing things"],
+      ["Other Talents and Skills", "Flying a plane or helicopter"],
+      ["Other Talents and Skills", "Sailing"],
+      ["Other Talents and Skills", "Mining"],
+      ["Other Talents and Skills", "Plumbing"],
+      ["Other Talents and Skills", "Farming"],
+      ["Other Talents and Skills", "Stone masonry"],
+      ["Other Talents and Skills", "Whistling"],
+      ["Other Talents and Skills", "Planning"],
+      ["Other Talents and Skills", "Budgeting"],
+      ["Other Talents and Skills", "Falconry"],
+      ["Other Talents and Skills", "Herding sheep"],
+      ["Other Talents and Skills", "Palm reading"],
+      ["Other Talents and Skills", "Seeing long distances"],
+      ["Other Talents and Skills", "Knot-making"],
+      ["Other Talents and Skills", "Driving"],
+      ["Other Talents and Skills", "Predicting the weather"],
+      ["Other Talents and Skills", "Predicting the future"],
+      ["Other Talents and Skills", "Surgery"],
+      ["Other Talents and Skills", "Escape artistry"],
+      ["Other Talents and Skills", "Candle making"],
+      ["Other Talents and Skills", "Brewing"],
+      ["Other Talents and Skills", "Animal training"],
+      ["Other Talents and Skills", "Dog grooming"],
+      ["Other Talents and Skills", "Cart pulling"],
+      ["Other Talents and Skills", "Cheese making"],
+      ["Other Talents and Skills", "Sculpting"],
+      ["Other Talents and Skills", "Magic tricks"],
+      ["Other Talents and Skills", "Tattooing"]
+    ];
+
+    const people = [
+      { name:"Maya Santos", field:"Singer · Music", skill:"Singing", img:photo("photo-1516280440614-37939bbacd81",120), role:"talent" },
+      { name:"Jules Rivera", field:"Dancer · Dance", skill:"Dancing", img:photo("photo-1508700115892-45ecd05ae2ad",120), role:"talent" },
+      { name:"Noah Kim", field:"Illustrator · Art", skill:"Painting", img:photo("photo-1531058020387-3be344556be6",120), role:"talent" },
+      { name:"Ari Blake", field:"Creative scout", skill:"Scout", img:photo("photo-1500648767791-00dcc994a43e",120), role:"scout" },
+      { name:"Sam Okafor", field:"Talent scout · Film", skill:"Scout", img:photo("photo-1506794778202-cad84cf45f1d",120), role:"scout" },
+      { name:"Lena Park", field:"Scout · Fashion", skill:"Scout", img:photo("photo-1534528741775-53994a69daeb",120), role:"scout" }
+    ];
+
+    let posts = [
+      { id:1, name:"Maya Santos", category:"Artistic and Creative Skills", skill:"Singing", type:"video", time:"12 min ago", img:people[0].img, text:"A little studio moment ✨ Been working on this chorus all week. What do you think?", media:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", likes:128 },
+      { id:2, name:"Jules Rivera", category:"Artistic and Creative Skills", skill:"Dancing", type:"photo", time:"38 min ago", img:people[1].img, text:"Finding the rhythm between the steps. New choreography, new energy.", media:photo("photo-1508700115892-45ecd05ae2ad"), likes:96 },
+      { id:3, name:"Noah Kim", category:"Artistic and Creative Skills", skill:"Painting", type:"text", time:"1 hr ago", img:people[2].img, text:"A reminder for every artist: keep making things, even before anyone is watching. Your next idea might be the one.", likes:74 },
+      { id:4, name:"SPARK Live", category:"Artistic and Creative Skills", skill:"Acting", type:"live", time:"LIVE NOW", img:people[3].img, text:"Behind the scenes: building a tiny set from scratch. Drop in and say hello!", media:photo("photo-1485846234645-a62644f84728"), likes:203 },
+      { id:5, name:"Kai Morgan", category:"Artistic and Creative Skills", skill:"Dressmaking", type:"photo", time:"3 hrs ago", img:people[5].img, text:"Sustainable textures, warm tones, and a little bit of gold. Styling is storytelling.", media:photo("photo-1483985988355-763728e1935b"), likes:81 },
+      { id:6, name:"Rafi Torres", category:"Athletic Talents and Physical Skills", skill:"Running", type:"video", time:"Yesterday", img:people[4].img, text:"Practice makes progress. Sharing a few clips from today's session.", media:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", likes:65 }
+    ];
+
+    const esc = value => String(value).replace(/[&<>"']/g, ch =>
+      ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch])
+    );
+    const categories = [...new Set(talentData.map(item => item[0]))];
+    const uniqueSkills = [...new Set(talentData.map(item => item[1]))];
+
+    function fillSelect(select, firstLabel, values, firstValue = "all") {
+      select.innerHTML = `<option value="${esc(firstValue)}">${esc(firstLabel)}</option>` +
+        values.map(value => `<option value="${esc(value)}">${esc(value)}</option>`).join("");
+    }
+
+    fillSelect(document.getElementById("categoryFilter"), "All talent categories", categories);
+    fillSelect(document.getElementById("libraryCategory"), "All categories", categories);
+    fillSelect(document.getElementById("skillFilter"), "All talents and skills", uniqueSkills);
+    fillSelect(document.getElementById("postSkill"), "Choose a talent or skill", uniqueSkills, "");
+
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function renderPeople() {
+      document.getElementById("spotlights").innerHTML = people.filter(p => p.role === "talent").map(p => `
+        <article class="spotlight">
+          <img class="avatar" src="${esc(p.img)}" alt="">
+          <div><strong>${esc(p.name)} <span class="verified">✦</span></strong><small>${esc(p.field)}</small></div>
+        </article>`).join("");
+
+      const row = person => `
+        <div class="person-row">
+          <img class="avatar" src="${esc(person.img)}" alt="">
+          <div class="person-info"><strong>${esc(person.name)}</strong><small>${esc(person.field)}</small></div>
+          <button class="btn" data-connect="${esc(person.name)}">Connect</button>
+        </div>`;
+      document.getElementById("scoutList").innerHTML = people.filter(p => p.role === "scout").map(row).join("");
+      document.getElementById("talentList").innerHTML = people.filter(p => p.role === "talent").map(row).join("");
+    }
+
+    function renderPosts() {
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const category = document.getElementById("categoryFilter").value;
+      const skill = document.getElementById("skillFilter").value;
+      const type = document.getElementById("typeFilter").value;
+
+      const filtered = posts.filter(p =>
+        (category === "all" || p.category === category) &&
+        (skill === "all" || p.skill === skill) &&
+        (type === "all" || p.type === type) &&
+        (!search || `${p.name} ${p.category} ${p.skill} ${p.text}`.toLowerCase().includes(search))
+      );
+
+      document.getElementById("postFeed").innerHTML = filtered.length ? filtered.map(p => {
+        let media = "";
+        if (p.type === "video") {
+          media = `<video class="post-media" controls playsinline preload="none" poster="${esc(p.img)}"><source src="${esc(p.media)}" type="video/mp4">Your browser does not support video.</video>`;
+        } else if (p.type === "photo" || p.type === "live") {
+          media = `<img class="post-media" src="${esc(p.media)}" alt="Post by ${esc(p.name)}">`;
+        }
+        return `
+          <article class="post">
+            <div class="post-head">
+              <img class="avatar" src="${esc(p.img)}" alt="">
+              <div class="post-author"><strong>${esc(p.name)} <span class="verified">✦</span></strong><small>${esc(p.skill)} · ${esc(p.time)}</small></div>
+              <span class="${p.type === "live" ? "badge-live" : "post-type"}">${p.type === "live" ? "● Live" : esc(p.type)}</span>
+            </div>
+            <p class="post-copy">${esc(p.text)}</p>
+            ${media}
+            <div class="post-actions">
+              <button class="action" data-like="${p.id}">♡ <span>${p.likes}</span> Like</button>
+              <button class="action" data-comment="${esc(p.name)}">⌁ Comment</button>
+              <span class="spacer"></span>
+              <button class="action" data-connect="${esc(p.name)}">✦ Connect</button>
+            </div>
+          </article>`;
+      }).join("") : `<div class="empty">No posts match those filters. Try another talent, category, or search.</div>`;
+    }
+
+    function renderTalentLibrary() {
+      const query = document.getElementById("librarySearch").value.toLowerCase().trim();
+      const category = document.getElementById("libraryCategory").value;
+      const matches = talentData.filter(([group, skill]) =>
+        (category === "all" || group === category) &&
+        (!query || `${group} ${skill}`.toLowerCase().includes(query))
+      );
+      document.getElementById("libraryCount").textContent = `${matches.length} of ${talentData.length} entries`;
+      document.getElementById("talentGrid").innerHTML = matches.length
+        ? matches.map(([group, skill], index) => `
+          <div class="talent-item" title="Talent ${index + 1} of ${talentData.length}">
+            <span>${esc(skill)}</span><span>${esc(group.replace(" Talents and Physical Skills", "").replace(" Skills", ""))}</span>
+          </div>`).join("")
+        : `<div class="empty">No talents match your search.</div>`;
+    }
+
+    renderPeople();
+    renderPosts();
+    renderTalentLibrary();
+
+    document.getElementById("searchInput").addEventListener("input", renderPosts);
+    document.getElementById("categoryFilter").addEventListener("change", renderPosts);
+    document.getElementById("skillFilter").addEventListener("change", renderPosts);
+    document.getElementById("typeFilter").addEventListener("change", renderPosts);
+    document.getElementById("librarySearch").addEventListener("input", renderTalentLibrary);
+    document.getElementById("libraryCategory").addEventListener("change", renderTalentLibrary);
+
+    const authDialog = document.getElementById("authDialog");
+    let authMode = "signin";
+    function setAuthMode(mode) {
+      authMode = mode;
+      const signup = mode === "signup";
+      document.getElementById("authTitle").textContent = signup ? "Join the SPARK community" : "Welcome back";
+      document.getElementById("nameField").hidden = !signup;
+      document.getElementById("authName").required = signup;
+      document.getElementById("authSubmit").textContent = signup ? "Create demo account" : "Sign in";
+      document.getElementById("signInTab").classList.toggle("gold", !signup);
+      document.getElementById("signUpTab").classList.toggle("gold", signup);
+    }
+    document.getElementById("signinTop").onclick = () => { setAuthMode("signin"); authDialog.showModal(); };
+    document.getElementById("signupTop").onclick = () => { setAuthMode("signup"); authDialog.showModal(); };
+    document.getElementById("signInTab").onclick = () => setAuthMode("signin");
+    document.getElementById("signUpTab").onclick = () => setAuthMode("signup");
+    document.getElementById("authForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("authName").value.trim();
+      toast(authMode === "signup" ? `Welcome to SPARK, ${name}! Demo mode only.` : "Signed in for this demo!");
+      authDialog.close();
+      event.target.reset();
+    });
+
+    const postDialog = document.getElementById("postDialog");
+    document.getElementById("createPost").onclick = () => postDialog.showModal();
+    document.getElementById("shareTalent").onclick = () => postDialog.showModal();
+    document.getElementById("postForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const file = document.getElementById("postFile").files[0];
+      const skill = document.getElementById("postSkill").value;
+      if (!skill) { toast("Choose a talent or skill for your post."); return; }
+
+      const selectedTalent = talentData.find(item => item[1] === skill);
+      const media = file ? URL.createObjectURL(file) : "";
+      const type = file ? (file.type.startsWith("video/") ? "video" : "photo") : "text";
+      posts.unshift({
+        id:Date.now(), name:"You", category:selectedTalent[0], skill, type,
+        time:"Just now", img:photo("photo-1534528741775-53994a69daeb",120),
+        text:document.getElementById("postText").value.trim(), media, likes:0
+      });
+      renderPosts();
+      postDialog.close();
+      event.target.reset();
+      toast("Your post is now on the demo feed!");
+    });
+
+    document.getElementById("postFeed").addEventListener("click", event => {
+      const likeButton = event.target.closest("[data-like]");
+      if (likeButton) {
+        const post = posts.find(p => p.id === Number(likeButton.dataset.like));
+        if (post) { post.likes++; renderPosts(); }
+      }
+      const commentButton = event.target.closest("[data-comment]");
+      if (commentButton) toast(`Comments for ${commentButton.dataset.comment} are coming soon!`);
+    });
+
+    document.body.addEventListener("click", event => {
+      const connectButton = event.target.closest("[data-connect]");
+      if (connectButton) toast(`Connection request sent to ${connectButton.dataset.connect} (demo).`);
+      const closeButton = event.target.closest("[data-close]");
+      if (closeButton) document.getElementById(closeButton.dataset.close).close();
+    });
+
+    const liveDialog = document.getElementById("liveDialog");
+    const cameraPreview = document.getElementById("cameraPreview");
+    const startLiveButton = document.getElementById("startLive");
+    let cameraStream = null;
+
+    document.getElementById("goLive").onclick = () => liveDialog.showModal();
+    startLiveButton.onclick = async () => {
+      if (cameraStream) {
+        stopLive();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast("Camera preview needs HTTPS and a supported browser.");
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+        cameraPreview.srcObject = cameraStream;
+        cameraPreview.hidden = false;
+        document.getElementById("liveMessage").textContent = "Camera preview is running on this device only. It is not being broadcast.";
+        startLiveButton.textContent = "End camera preview";
+      } catch {
+        toast("Camera access was not available. Check your browser permissions.");
+      }
+    };
+
+    function stopLive() {
+      if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+      cameraPreview.srcObject = null;
+      cameraPreview.hidden = true;
+      document.getElementById("liveMessage").textContent = "Start a local camera preview. This demo does not broadcast to other users.";
+      startLiveButton.textContent = "Start camera preview";
+    }
+    document.getElementById("closeLive").addEventListener("click", stopLive);
+    liveDialog.addEventListener("close", stopLive);
+  </script>
+</body>
+  </html>
